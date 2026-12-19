@@ -1,0 +1,47 @@
+name: Verify workcell
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  headless:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t robocell-x .
+      - run: docker run --rm -v "$PWD/results:/results" robocell-x
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark
+          path: results/
+  ros:
+    runs-on: ubuntu-24.04
+    container: ros:humble-ros-base
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_LOCALHOST_ONLY: "1"
+      ROS_DOMAIN_ID: "42"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Humble toolchain
+        run: |
+          apt-get update
+          apt-get install -y python3-venv libgl1 libegl1 ros-humble-message-filters ros-humble-ament-cmake-gtest
+          python3 -m venv --system-site-packages /tmp/rcx
+          /tmp/rcx/bin/python -m pip install -r requirements.txt
+      - name: Compile C++17 observer and run GoogleTest
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --base-paths ros2
+          colcon test --base-paths ros2 --return-code-on-test-failure
+          colcon test-result --verbose
+      - name: Check messages, service and live observer
+        run: |
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          /tmp/rcx/bin/python -m unittest discover -s tests -p test_ros.py -v
+          ros2 run robocell_observer observer &
+          observer=$!
+          trap 'kill "$observer" 2>/dev/null || true' EXIT
+          /tmp/rcx/bin/python -m tests.ros_live

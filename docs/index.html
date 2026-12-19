@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simulated SCARA cell that inspects, sorts and verifies machined flanges. Watch the 28-second demo and inspect the benchmark.">
+  <title>RoboCell-X · Robotics integration case study</title>
+  <style>
+    * { box-sizing: border-box }
+    :root { color-scheme: dark; --muted: #acbed1; --line: #2a3849; --accent: #ff9948; --mint: #50e0af }
+    body { margin: 0; background: #0a1018; color: #eff4fa; font: 16px/1.55 system-ui, sans-serif }
+    header, main, footer { max-width: 1460px; margin: auto; padding-inline: 4vw }
+    header, footer, nav { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap }
+    header, footer { justify-content: space-between; padding-block: 1.5rem }
+    header strong { font-size: 1.22rem; letter-spacing: -.04em }
+    header strong::before { content: ""; display: inline-block; width: 32px; height: 21px; margin-right: 12px;
+      vertical-align: -.2rem; transform: skew(-20deg); background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 11px) }
+    a { color: inherit; text-underline-offset: 5px; text-decoration-color: #50667b; font-size: .95rem }
+    a:hover, button:hover { color: var(--accent) }
+    section { border-top: 1px solid var(--line); padding-block: clamp(2rem, 4vw, 4rem) }
+    .hero { display: grid; grid-template-columns: .85fr 1.9fr; align-items: center; gap: 3.4vw }
+    h1, h2 { margin: 1rem 0; line-height: 1.06; letter-spacing: -.05em }
+    h1 { font-size: clamp(2.5rem, 4vw, 4rem) }
+    h2 { font-size: clamp(1.9rem, 3vw, 3rem) }
+    h3 { font-size: 1.3rem; margin-bottom: .4rem }
+    p, footer { color: var(--muted) }
+    p { max-width: 68ch }
+    small, button span { font: 600 .8rem/1.5 monospace; letter-spacing: .08em; color: var(--accent) }
+    button { border: none; background: transparent; display: block; padding: .55rem 0; cursor: pointer; font: inherit; color: #e0ebf7 }
+    button span { margin-right: 1rem }
+    video { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #111c29 }
+    .numbers, .evidence, .process { display: grid; gap: 2.5rem }
+    .numbers { grid-template-columns: repeat(4, 1fr); padding-block: 2rem; color: var(--muted) }
+    .numbers strong { display: block; font-size: clamp(1.6rem, 2.7vw, 2.7rem); line-height: 1.35; color: var(--mint); letter-spacing: -.04em }
+    .evidence { grid-template-columns: 1fr 1fr; align-items: center }
+    .process { grid-template-columns: repeat(3,1fr) }
+    .chart { padding: 1.6rem; background: #111c29; border-radius: 14px }
+    .bar { height: 14px; border-radius: 5px; background: #28394c; margin-block: .7rem 1.5rem }
+    .bar div { height: 100%; background: var(--mint); border-radius: inherit }
+    .bar.fixed div { width: 6%; background: var(--accent) }
+    .chart b { float: right; font-variant-numeric: tabular-nums }
+    .chart p, footer { font-size: .91rem; margin-bottom: 0 }
+    footer { border-top: 1px solid var(--line); padding-bottom: 3rem }
+    @media (max-width: 920px) {
+      .hero, .process, .evidence { grid-template-columns: 1fr }
+      .numbers { grid-template-columns: 1fr 1fr; gap: 1.5rem }
+      .process { gap: 1rem }
+      button { display: inline-block; margin-right: 1rem; font-size: .92rem }
+      button span { margin-right: .5rem }
+      header, nav { gap: .9rem }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>RoboCell-X</strong>
+    <nav><a href="demo.mp4" download>Download video</a><a href="benchmark/cycles.csv" download>Cycle data ↓</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <small>ROBOTICS INTEGRATION / SIMULATION</small>
+        <h1>Vision-guided flange sorting</h1>
+        <p>A four-axis SCARA robot picks parts that arrive off center. It checks six bores, sorts defects and verifies every landing before counting the part.</p>
+        <button type="button" data-time="0"><span>00:00</span>Inspect and place</button>
+        <button type="button" data-time="7.7"><span>00:08</span>Reject a missing bore</button>
+        <button type="button" data-time="13.5"><span>00:14</span>Recover from a failed seal</button>
+      </div>
+      <video controls muted playsinline autoplay loop poster="preview.png" aria-label="Captioned 28-second workcell simulation" src="demo.mp4">
+        <a href="demo.mp4">Watch the captioned demo</a>
+      </video>
+    </section>
+    <section class="numbers" aria-label="Results from 100 seeded synthetic parts">
+      <div><strong>100 / 100</strong>Correct routes</div>
+      <div><strong>29</strong>Defects isolated</div>
+      <div><strong>5.89 s</strong>Mean simulated cycle</div>
+      <div><strong>0.54 mm</strong>95th percentile drop error</div>
+    </section>
+    <section class="evidence">
+      <div>
+        <small>EXPERIMENT / SEED 7</small>
+        <h2>What did vision change?</h2>
+        <p>Each flange starts up to 14 mm off center along each axis. A seal requires the tool to land within 5 mm of the center. How often would a fixed target have been close enough?</p>
+        <p>For each arrival, the simulator compared both candidate targets against the same measured flange position. Only the vision-guided robot executed a pick.</p>
+        <a href="benchmark/summary.json">Inspect the benchmark summary</a>
+      </div>
+      <div class="chart">
+        Fixed target <b>6 / 100</b>
+        <div class="bar fixed"><div></div></div>
+        Vision target <b>100 / 100</b>
+        <div class="bar"><div></div></div>
+        <p>Targets within the 5 mm radius. Median center error fell from 12.42 mm to 0.32 mm on these synthetic images.</p>
+      </div>
+    </section>
+    <section class="process">
+      <div><small>01 / PERCEPTION</small><h3>OpenCV inspection</h3><p>Contours localize the flange and measure each bore’s radial deviation. The test set includes 71 good parts, 12 missing bores and 17 offset bores.</p></div>
+      <div><small>02 / CONTROL</small><h3>MuJoCo dynamics</h3><p>Joint servos track quintic trajectories. A 100 Hz controller supervises contact, vacuum, transfer and release while the physics solver runs at 500 Hz.</p></div>
+      <div><small>03 / OBSERVABILITY</small><h3>ROS 2 and C++17</h3><p>An optional observer pairs joint and tool messages by timestamp. It recomputes forward kinematics and flags inconsistent poses or stale telemetry.</p></div>
+    </section>
+  </main>
+  <footer>Simulation only. The benchmark excludes downtime and injected faults. The video uses a separate fault scenario.</footer>
+  <script>
+    const clip = document.querySelector("video")
+    for (const button of document.querySelectorAll("button[data-time]")) {
+      button.addEventListener("click", () => {
+        clip.currentTime = Number(button.dataset.time)
+        clip.play()
+      })
+    }
+  </script>
+</body>
+</html>

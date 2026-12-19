@@ -1,0 +1,20 @@
+{
+  "seed": 7,
+  "completed": 100,
+  "passed": 71,
+  "rejected": 29,
+  "false_accepts": 0,
+  "false_rejects": 0,
+  "simulated_seconds": 588.48,
+  "mean_cycle_s": 5.885,
+  "parts_per_sim_hour": 611.7,
+  "fixed_median_mm": 12.4234,
+  "vision_median_mm": 0.3165,
+  "seal_radius_mm": 5.0,
+  "fixed_within_radius": 6,
+  "vision_within_radius": 100,
+  "p95_placement_mm": 0.5384,
+  "max_placement_mm": 0.5906,
+  "max_detection_mm": 0.5905,
+  "recoveries": 0
+}

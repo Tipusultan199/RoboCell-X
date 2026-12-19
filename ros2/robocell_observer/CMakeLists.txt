@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.16)
+project(robocell_observer)
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(diagnostic_msgs REQUIRED)
+find_package(message_filters REQUIRED)
+
+add_executable(observer src/observer.cpp)
+target_compile_features(observer PRIVATE cxx_std_17)
+target_compile_options(observer PRIVATE -Wall -Wextra -Wpedantic)
+ament_target_dependencies(observer rclcpp sensor_msgs geometry_msgs diagnostic_msgs message_filters)
+install(TARGETS observer DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(check_kinematics test/check_kinematics.cpp)
+  target_include_directories(check_kinematics PRIVATE src)
+  target_compile_features(check_kinematics PRIVATE cxx_std_17)
+  ament_target_dependencies(check_kinematics sensor_msgs geometry_msgs)
+endif()
+
+ament_package()
